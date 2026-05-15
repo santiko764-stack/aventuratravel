@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 
 const NAV_ITEMS = [
   { key: "inicio", label: "Inicio", icon: "🏝️" },
@@ -12,6 +12,86 @@ const NAV_ITEMS = [
   { key: "faq", label: "Preguntas", icon: "❓" },
   { key: "contacto", label: "Contacto", icon: "☎️" },
 ];
+
+// Hook for scroll animations
+function useOnScreen(ref, rootMargin = "0px") {
+  const [isIntersecting, setIntersecting] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setIntersecting(entry.isIntersecting),
+      { rootMargin }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => ref.current && observer.unobserve(ref.current);
+  }, [ref, rootMargin]);
+  return isIntersecting;
+}
+
+// Animated wrapper component
+function FadeIn({ children, delay = 0, direction = "up" }) {
+  const ref = React.useRef(null);
+  const isVisible = useOnScreen(ref, "-50px");
+  
+  const transforms = {
+    up: "translateY(30px)",
+    down: "translateY(-30px)",
+    left: "translateX(30px)",
+    right: "translateX(-30px)",
+    none: "none"
+  };
+
+  return (
+    <div
+      ref={ref}
+      style={{
+        transition: `opacity 0.6s ease-out ${delay}ms, transform 0.6s ease-out ${delay}ms`,
+        opacity: isVisible ? 1 : 0,
+        transform: isVisible ? "none" : transforms[direction],
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// Floating animation component
+function Float({ children, speed = 3 }) {
+  return (
+    <div
+      style={{
+        animation: `float ${speed}s ease-in-out infinite`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// Pulse animation component
+function Pulse({ children, speed = 2 }) {
+  return (
+    <div
+      style={{
+        animation: `pulse ${speed}s ease-in-out infinite`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// Rotating animation component
+function Rotate({ children, speed = 20, direction = "clockwise" }) {
+  return (
+    <div
+      style={{
+        animation: `rotate ${speed}s linear infinite ${direction === "counter" ? "reverse" : ""}`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
 
 function Shell({ current, onNavigate, children }) {
   return (
@@ -119,40 +199,57 @@ function Hero({ onCTA }) {
   return (
     <div className="relative overflow-hidden rounded-3xl border border-slate-200 shadow-sm">
       <div className="absolute inset-0 bg-gradient-to-br from-sky-400/20 via-emerald-300/20 to-transparent" />
+      
+      {/* Animated background circles */}
+      <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-sky-400/10 blur-3xl" style={{ animation: 'float 6s ease-in-out infinite' }}></div>
+      <div className="absolute -bottom-20 -left-20 w-80 h-80 rounded-full bg-emerald-400/10 blur-3xl" style={{ animation: 'float 8s ease-in-out infinite reverse' }}></div>
+      
       <div className="grid md:grid-cols-2">
-        <div className="p-8 md:p-12">
-          <div className="text-sm font-semibold text-sky-700">Explora • Descubre • Vívelo</div>
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 mt-2">
-            Viajes diseñados a tu medida
-          </h1>
-          <p className="mt-3 text-slate-700 max-w-xl">
-            Desde escapadas de fin de semana hasta expediciones inolvidables. Nosotros planificamos, tú disfrutas.
-          </p>
-          <div className="mt-6 flex gap-3">
-            <button onClick={onCTA} className="px-5 py-3 rounded-2xl bg-emerald-500 text-white font-semibold hover:bg-emerald-600 shadow">
-              Reservar ahora
-            </button>
-            <a href="#" onClick={(e)=>e.preventDefault()} className="px-5 py-3 rounded-2xl border border-slate-300 hover:bg-slate-50 font-semibold">
-              Ver paquetes
-            </a>
-          </div>
-          <dl className="mt-8 grid grid-cols-3 gap-4 text-center">
-            {[{k:"Clientes",v:"+5k"},{k:"Destinos",v:"+120"},{k:"Tours",v:"+300"}].map((m)=> (
-              <div key={m.k} className="bg-white/70 rounded-xl border border-slate-200 py-4">
-                <dt className="text-xs text-slate-500">{m.k}</dt>
-                <dd className="text-xl font-extrabold text-slate-900">{m.v}</dd>
-              </div>
-            ))}
-          </dl>
+        <div className="p-8 md:p-12 relative z-10">
+          <FadeIn direction="up">
+            <div className="text-sm font-semibold text-sky-700">Explora • Descubre • Vívelo</div>
+          </FadeIn>
+          <FadeIn direction="up" delay={100}>
+            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 mt-2">
+              Viajes diseñados a tu medida
+            </h1>
+          </FadeIn>
+          <FadeIn direction="up" delay={200}>
+            <p className="mt-3 text-slate-700 max-w-xl">
+              Desde escapadas de fin de semana hasta expediciones inolvidables. Nosotros planificamos, tú disfrutas.
+            </p>
+          </FadeIn>
+          <FadeIn direction="up" delay={300}>
+            <div className="mt-6 flex gap-3">
+              <button onClick={onCTA} className="px-5 py-3 rounded-2xl bg-emerald-500 text-white font-semibold hover:bg-emerald-600 shadow transition-transform hover:scale-105">
+                Reservar ahora
+              </button>
+              <a href="#" onClick={(e)=>e.preventDefault()} className="px-5 py-3 rounded-2xl border border-slate-300 hover:bg-slate-50 font-semibold transition-transform hover:scale-105">
+                Ver paquetes
+              </a>
+            </div>
+          </FadeIn>
+          <FadeIn direction="up" delay={400}>
+            <dl className="mt-8 grid grid-cols-3 gap-4 text-center">
+              {[{k:"Clientes",v:"+5k"},{k:"Destinos",v:"+120"},{k:"Tours",v:"+300"}].map((m)=> (
+                <div key={m.k} className="bg-white/70 rounded-xl border border-slate-200 py-4 hover:shadow-lg transition-shadow cursor-default">
+                  <dt className="text-xs text-slate-500">{m.k}</dt>
+                  <dd className="text-xl font-extrabold text-slate-900">{m.v}</dd>
+                </div>
+              ))}
+            </dl>
+          </FadeIn>
         </div>
-        <div className="p-4 md:p-8">
-          <div className="aspect-[4/3] rounded-2xl overflow-hidden ring-1 ring-slate-200">
-            <img
-              alt="Paisaje de viaje"
-              className="w-full h-full object-cover"
-              src="https://images.unsplash.com/photo-1505761671935-60b3a7427bad?q=80&w=1600&auto=format&fit=crop"
-            />
-          </div>
+        <div className="p-4 md:p-8 relative z-10">
+          <FadeIn direction="right" delay={200}>
+            <div className="aspect-[4/3] rounded-2xl overflow-hidden ring-1 ring-slate-200 shadow-xl transform hover:scale-105 transition-transform duration-500">
+              <img
+                alt="Paisaje de viaje"
+                className="w-full h-full object-cover"
+                src="https://images.unsplash.com/photo-1505761671935-60b3a7427bad?q=80&w=1600&auto=format&fit=crop"
+              />
+            </div>
+          </FadeIn>
         </div>
       </div>
     </div>
@@ -221,27 +318,39 @@ function PageInicio({ goReservas }) {
 
       <Divider />
 
-      <SectionTitle
-        kicker="Servicios"
-        title="¿Qué hacemos por ti?"
-        subtitle="Soluciones 360° de viaje: asesoría, reservas, seguros, financiamiento y soporte 24/7."
-      />
+      <FadeIn direction="up">
+        <SectionTitle
+          kicker="Servicios"
+          title="¿Qué hacemos por ti?"
+          subtitle="Soluciones 360° de viaje: asesoría, reservas, seguros, financiamiento y soporte 24/7."
+        />
+      </FadeIn>
       <Grid>
-        <Card title="Tours guiados" subtitle="City tours, aventura, gastronomía, cultura y más." cta="Explorar tours" />
-        <Card title="Vuelos y hoteles" subtitle="Tarifas competitivas y partners confiables." cta="Cotizar" />
-        <Card title="Paquetes a medida" subtitle="Itinerarios personalizados según tu presupuesto." cta="Armar paquete" />
+        <FadeIn direction="up" delay={100}>
+          <Card title="Tours guiados" subtitle="City tours, aventura, gastronomía, cultura y más." cta="Explorar tours" />
+        </FadeIn>
+        <FadeIn direction="up" delay={200}>
+          <Card title="Vuelos y hoteles" subtitle="Tarifas competitivas y partners confiables." cta="Cotizar" />
+        </FadeIn>
+        <FadeIn direction="up" delay={300}>
+          <Card title="Paquetes a medida" subtitle="Itinerarios personalizados según tu presupuesto." cta="Armar paquete" />
+        </FadeIn>
       </Grid>
 
       <Divider />
 
-      <SectionTitle kicker="Confianza" title="¿Por qué elegirnos?" />
-      <List
-        items={[
-          { title: "Atención personalizada", desc: "Un asesor te acompaña antes, durante y después del viaje." },
-          { title: "Mejor relación calidad/precio", desc: "Negociamos con proveedores para darte más por menos." },
-          { title: "Seguridad y respaldo", desc: "Trabajamos con operadores formales y seguros de viaje." },
-        ]}
-      />
+      <FadeIn direction="up">
+        <SectionTitle kicker="Confianza" title="¿Por qué elegirnos?" />
+      </FadeIn>
+      <FadeIn direction="up" delay={100}>
+        <List
+          items={[
+            { title: "Atención personalizada", desc: "Un asesor te acompaña antes, durante y después del viaje." },
+            { title: "Mejor relación calidad/precio", desc: "Negociamos con proveedores para darte más por menos." },
+            { title: "Seguridad y respaldo", desc: "Trabajamos con operadores formales y seguros de viaje." },
+          ]}
+        />
+      </FadeIn>
     </div>
   );
 }
@@ -536,6 +645,49 @@ function TurismoApp() {
 
   return (
     <Shell current={current} onNavigate={setCurrent}>
+      {/* Global CSS for animations */}
+      <style>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-20px); }
+        }
+        @keyframes pulse {
+          0%, 100% { transform: scale(1); opacity: 1; }
+          50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        @keyframes rotate {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes slideInLeft {
+          from { transform: translateX(-100%); opacity: 0; }
+          to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideInRight {
+          from { transform: translateX(100%); opacity: 0; }
+          to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes bounce {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-10px); }
+        }
+        .animate-slide-in-left {
+          animation: slideInLeft 0.5s ease-out;
+        }
+        .animate-slide-in-right {
+          animation: slideInRight 0.5s ease-out;
+        }
+        .animate-fade-in {
+          animation: fadeIn 0.5s ease-out;
+        }
+        .animate-bounce-slow {
+          animation: bounce 2s ease-in-out infinite;
+        }
+      `}</style>
       {pages[current]}
     </Shell>
   );

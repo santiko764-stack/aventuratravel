@@ -1,0 +1,64 @@
+```
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+
+# Environment
+.env
+.env.local
+.env.*
+
+# Editor
+.vscode/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+ENV/
+
+# Coverage
+coverage/
+htmlcov/
+.coverage
+
+# Distribution
+*.tar.gz
+*.whl
+*.egg
+*.egg-info/
+
+# IDE
+.idea/
+
+# System
+*.swp
+*.swo
+
+# Browserslist
+.browserslist*
+
+# PostCSS
+postcss.config.js
+
+# Tailwind CSS
+tailwind.config.js
+```
